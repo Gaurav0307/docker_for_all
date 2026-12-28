@@ -286,7 +286,7 @@
     }
 
     if (sub === 'version' || sub === '--version' || sub === '-v') {
-      return [{ type: 'ok', text: 'Docker version 27.3.1, build ce12230 (DockerForAll Virtual Engine)' }];
+      return [{ type: 'ok', text: 'Docker version 27.3.1, build ce12230 (Docker For All Virtual Engine)' }];
     }
 
     if (sub === 'info') {

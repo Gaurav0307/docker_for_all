@@ -109,7 +109,7 @@
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#38bdf8';
-    ctx.fillText('DockerForAll Offline Academy  ✓', w - 110, 818);
+    ctx.fillText('Docker For All Offline Academy  ✓', w - 110, 818);
 
     return canvas.toDataURL('image/png');
   }
