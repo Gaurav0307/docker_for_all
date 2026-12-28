@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Docker for All — Learn Docker from Beginner to Advanced</title>
+  <meta name="description" content="A beautiful, mobile-first interactive Progressive Web App to learn Docker from Beginner, Intermediate to Advanced level. Includes hands-on CLI sandbox, Dockerfile Studio, linter, cache visualizer, capstone projects, cheat sheet, and quizzes." />
+  <meta name="theme-color" content="#0284c7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DockerForAll" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/css/styles.css?v=2.2.3" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('dfa_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+        if (localStorage.getItem('dfa_hc_code') === '1') {
+          document.documentElement.setAttribute('data-hc-code', 'true');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Top Navigation Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand" data-link>
+        <span class="brand-logo" aria-hidden="true">
+          <img src="/icons/icon.svg" alt="" width="34" height="34" />
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Docker<span class="brand-accent">ForAll</span></span>
+          <span class="brand-tag">Zero to Production</span>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="/" data-link data-nav="home">Home</a>
+        <a href="/learn" data-link data-nav="learn">Tracks</a>
+        <a href="/projects" data-link data-nav="projects">Projects</a>
+        <a href="/sandbox" data-link data-nav="sandbox">Playground</a>
+        <a href="/builder" data-link data-nav="builder">Studio</a>
+        <a href="/cheatsheet" data-link data-nav="cheatsheet">Cheat Sheet</a>
+        <a href="/quiz" data-link data-nav="quiz">Quizzes</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="status-pill" id="network-status" title="Connection status">
+          <span class="status-dot"></span>
+          <span class="status-label">Online</span>
+        </span>
+        <button type="button" class="icon-btn search-trigger" id="open-search" aria-label="Search lessons and commands (Ctrl+K)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="kbd-hint">⌘K</span>
+        </button>
+        <a href="/profile" class="icon-btn" data-link data-nav="profile" aria-label="Progress and settings" title="Progress & Certificate">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </a>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button type="button" class="install-btn" id="install-pwa-btn" hidden>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Install</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main SPA Content -->
+  <main id="main-content" class="main-content" tabindex="-1">
+    <div class="container loading-shell">
+      <div class="skeleton skeleton-hero"></div>
+      <div class="skeleton-grid">
+        <div class="skeleton skeleton-card"></div>
+        <div class="skeleton skeleton-card"></div>
+        <div class="skeleton skeleton-card"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="/icons/icon.svg" alt="" width="28" height="28" />
+        <div>
+          <strong>Docker for All v2.2</strong>
+          <p>Free, offline-capable PWA powered by a zero-dependency Node.js server.</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="/learn" data-link>Tracks</a>
+        <a href="/projects" data-link>Projects</a>
+        <a href="/sandbox" data-link>Playground</a>
+        <a href="/builder" data-link>Studio</a>
+        <a href="/cheatsheet" data-link>Cheat Sheet</a>
+        <a href="/glossary" data-link>Glossary</a>
+        <a href="/quiz" data-link>Quizzes</a>
+        <a href="/profile" data-link>Progress</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <a href="/" data-link data-nav="home">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="/learn" data-link data-nav="learn">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>Learn</span>
+    </a>
+    <a href="/sandbox" data-link data-nav="sandbox">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+      <span>Sandbox</span>
+    </a>
+    <a href="/builder" data-link data-nav="builder">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      <span>Studio</span>
+    </a>
+    <a href="/quiz" data-link data-nav="quiz">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Quiz</span>
+    </a>
+  </nav>
+
+  <!-- Global Search Modal (Ctrl/Cmd+K) -->
+  <div class="modal-backdrop" id="search-modal" hidden role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
+    <div class="modal-panel search-panel">
+      <div class="search-input-row">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="search-input" placeholder="Search lessons, code snippets, commands..." autocomplete="off" />
+        <button type="button" class="close-btn" id="close-search" aria-label="Close search">ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <p class="search-empty" id="search-modal-title">Full-text search across 24 lessons, code blocks, 3 projects & 52 commands.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS / Manual PWA Install Instructions Modal -->
+  <div class="modal-backdrop" id="ios-install-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ios-install-title">
+    <div class="modal-panel info-modal">
+      <div class="info-modal-header">
+        <h2 id="ios-install-title">Install Docker for All</h2>
+        <button type="button" class="close-btn" id="close-ios-modal" aria-label="Close">✕</button>
+      </div>
+      <p>Install this app on your device for instant launch and full offline access to all Docker lessons, sandbox labs, and cheat sheets:</p>
+      <ol class="install-steps">
+        <li>Tap the <strong>Share</strong> button in Safari (or browser menu ⋮).</li>
+        <li>Choose <strong>“Add to Home Screen”</strong> or <strong>“Install App”</strong>.</li>
+        <li>Open <strong>DockerForAll</strong> right from your home screen or dock!</li>
+      </ol>
+      <button type="button" class="btn btn-primary btn-block" id="ios-modal-done">Got it</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Scripts (versioned for clean PWA updates) -->
+  <script src="/js/diagrams.js?v=2.2.3"></script>
+  <script src="/js/terminal.js?v=2.2.3"></script>
+  <script src="/js/builder.js?v=2.2.3"></script>
+  <script src="/js/linter.js?v=2.2.3"></script>
+  <script src="/js/cacheviz.js?v=2.2.3"></script>
+  <script src="/js/runcomposer.js?v=2.2.3"></script>
+  <script src="/js/certificate.js?v=2.2.3"></script>
+  <script src="/js/app.js?v=2.2.3"></script>
+</body>
+</html>

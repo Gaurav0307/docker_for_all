@@ -1,0 +1,15 @@
+.git
+.github
+.gitignore
+node_modules
+tests
+scripts
+assets
+README.md
+*.md
+.env
+.env.*
+*.log
+compose.yaml
+Dockerfile
+.dockerignore

@@ -1,0 +1,62 @@
+{
+  "name": "Docker for All — Learn Containers from Zero to Pro",
+  "short_name": "DockerForAll",
+  "description": "A beautiful, mobile-first interactive platform to learn Docker from Beginner, Intermediate to Advanced level — works completely offline.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0284c7",
+  "background_color": "#0b1120",
+  "categories": ["education", "developer", "productivity"],
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Learning Tracks",
+      "short_name": "Learn",
+      "description": "Browse Beginner, Intermediate & Advanced lessons",
+      "url": "/learn",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Docker Playground",
+      "short_name": "Sandbox",
+      "description": "Practice real Docker commands in the browser",
+      "url": "/sandbox",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Cheat Sheet",
+      "short_name": "Commands",
+      "description": "Quick copy-ready Docker command reference",
+      "url": "/cheatsheet",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

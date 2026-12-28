@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="55%" stop-color="#0369a1"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="whale" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <linearGradient id="box1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="box2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Subtle ocean glow -->
+  <circle cx="380" cy="120" r="140" fill="#38bdf8" opacity="0.14"/>
+  <circle cx="110" cy="400" r="120" fill="#0ea5e9" opacity="0.12"/>
+  <!-- Stacked containers -->
+  <g transform="translate(116, 128)">
+    <!-- Row 1 (top) -->
+    <rect x="116" y="0" width="52" height="44" rx="8" fill="url(#box2)"/>
+    <!-- Row 2 (middle) -->
+    <rect x="0" y="52" width="52" height="44" rx="8" fill="url(#box1)"/>
+    <rect x="58" y="52" width="52" height="44" rx="8" fill="url(#box2)"/>
+    <rect x="116" y="52" width="52" height="44" rx="8" fill="url(#box1)"/>
+    <!-- Row 3 (bottom) -->
+    <rect x="0" y="104" width="52" height="44" rx="8" fill="#bae6fd"/>
+    <rect x="58" y="104" width="52" height="44" rx="8" fill="url(#box1)"/>
+    <rect x="116" y="104" width="52" height="44" rx="8" fill="url(#box2)"/>
+    <rect x="174" y="104" width="52" height="44" rx="8" fill="url(#box1)"/>
+    <!-- Container detail lines -->
+    <g stroke="#0369a1" stroke-width="3" stroke-linecap="round" opacity="0.28">
+      <line x1="132" y1="12" x2="132" y2="32"/><line x1="152" y1="12" x2="152" y2="32"/>
+      <line x1="16" y1="64" x2="16" y2="84"/><line x1="36" y1="64" x2="36" y2="84"/>
+      <line x1="74" y1="64" x2="74" y2="84"/><line x1="94" y1="64" x2="94" y2="84"/>
+      <line x1="132" y1="64" x2="132" y2="84"/><line x1="152" y1="64" x2="152" y2="84"/>
+      <line x1="16" y1="116" x2="16" y2="136"/><line x1="36" y1="116" x2="36" y2="136"/>
+      <line x1="74" y1="116" x2="74" y2="136"/><line x1="94" y1="116" x2="94" y2="136"/>
+      <line x1="132" y1="116" x2="132" y2="136"/><line x1="152" y1="116" x2="152" y2="136"/>
+      <line x1="190" y1="116" x2="190" y2="136"/><line x1="210" y1="116" x2="210" y2="136"/>
+    </g>
+  </g>
+  <!-- Stylized whale body carrying containers -->
+  <path d="M88 292 C88 286 93 282 99 282 L352 282 C368 250 388 232 414 232 C418 256 411 274 398 286 C416 289 431 299 438 313 C418 323 401 324 388 320 C366 376 312 406 232 406 C140 406 88 362 88 292 Z" fill="url(#whale)"/>
+  <!-- Friendly eye -->
+  <circle cx="152" cy="322" r="10" fill="#0f172a"/>
+  <circle cx="155" cy="319" r="3" fill="#ffffff"/>
+  <!-- Smile curve -->
+  <path d="M126 352 Q168 374 218 354" fill="none" stroke="#0369a1" stroke-width="7" stroke-linecap="round" opacity="0.55"/>
+  <!-- Subtle wave line -->
+  <path d="M68 424 Q124 406 180 424 T292 424 T404 424 T450 420" fill="none" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" opacity="0.65"/>
+</svg>

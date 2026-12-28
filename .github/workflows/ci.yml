@@ -1,0 +1,45 @@
+name: CI — Test & Build Docker Image
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax check all JS modules
+        run: |
+          node --check server.js
+          node --check scripts/generate-icons.js
+          node --check public/sw.js
+          for f in data/*.js public/js/*.js; do node --check "$f"; done
+      - name: Run built-in node:test suite
+        run: npm test
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: false
+          tags: docker-for-all:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

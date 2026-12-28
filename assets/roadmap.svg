@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 190" width="1120" height="190" role="img" aria-label="Learning Roadmap from Beginner to Production">
+  <defs>
+    <linearGradient id="track1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="track2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="track3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#6d28d9"/>
+    </linearGradient>
+    <linearGradient id="track4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+      <path d="M0,0 L0,7 L8,3.5 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="190" rx="20" fill="#0b1220"/>
+  <rect x="1" y="1" width="1118" height="188" rx="19" fill="none" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- Card 1 -->
+  <g transform="translate(26, 26)">
+    <rect width="236" height="138" rx="16" fill="url(#track1)"/>
+    <text x="20" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="800" fill="#e0f2fe" letter-spacing="1">TRACK 01 · BEGINNER</text>
+    <text x="20" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="800" fill="#ffffff">Foundations</text>
+    <text x="20" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#e0f2fe">Containers · CLI · Dockerfile</text>
+    <text x="20" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" fill="#bae6fd">8 Lessons · 4.5 hrs</text>
+  </g>
+
+  <line x1="268" y1="95" x2="294" y2="95" stroke="#64748b" stroke-width="3" marker-end="url(#arr)"/>
+
+  <!-- Card 2 -->
+  <g transform="translate(302, 26)">
+    <rect width="236" height="138" rx="16" fill="url(#track2)"/>
+    <text x="20" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="800" fill="#fef3c7" letter-spacing="1">TRACK 02 · INTERMEDIATE</text>
+    <text x="20" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="800" fill="#ffffff">Real-World</text>
+    <text x="20" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#fffbeb">Volumes · DNS · Compose</text>
+    <text x="20" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" fill="#fef3c7">8 Lessons · 5.5 hrs</text>
+  </g>
+
+  <line x1="544" y1="95" x2="570" y2="95" stroke="#64748b" stroke-width="3" marker-end="url(#arr)"/>
+
+  <!-- Card 3 -->
+  <g transform="translate(578, 26)">
+    <rect width="236" height="138" rx="16" fill="url(#track3)"/>
+    <text x="20" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="800" fill="#ede9fe" letter-spacing="1">TRACK 03 · ADVANCED</text>
+    <text x="20" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="800" fill="#ffffff">Production Pro</text>
+    <text x="20" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#f3e8ff">Security · BuildKit · CI/CD</text>
+    <text x="20" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" fill="#ddd6fe">8 Lessons · 6 hrs</text>
+  </g>
+
+  <line x1="820" y1="95" x2="846" y2="95" stroke="#64748b" stroke-width="3" marker-end="url(#arr)"/>
+
+  <!-- Card 4 -->
+  <g transform="translate(854, 26)">
+    <rect width="240" height="138" rx="16" fill="url(#track4)"/>
+    <text x="20" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="800" fill="#d1fae5" letter-spacing="1">CAPSTONE + EXAM</text>
+    <text x="20" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="800" fill="#ffffff">Mastery Ready</text>
+    <text x="20" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#ecfdf5">3 Projects · Mock Exam</text>
+    <text x="20" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" fill="#a7f3d0">PNG Certificate</text>
+  </g>
+</svg>

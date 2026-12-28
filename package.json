@@ -1,0 +1,17 @@
+{
+  "name": "docker-for-all",
+  "version": "2.0.0",
+  "description": "A beautiful, mobile-first Progressive Web App to learn Docker from Beginner to Advanced, powered by a zero-dependency Node.js server.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "generate-icons": "node scripts/generate-icons.js"
+  },
+  "keywords": ["docker", "learning", "pwa", "nodejs", "containers", "education"],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}
