@@ -41,7 +41,7 @@
     <text x="20" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="800" fill="#fef3c7" letter-spacing="1">TRACK 02 · INTERMEDIATE</text>
     <text x="20" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="800" fill="#ffffff">Real-World</text>
     <text x="20" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#fffbeb">Volumes · DNS · Compose</text>
-    <text x="20" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" fill="#fef3c7">8 Lessons · 5.5 hrs</text>
+    <text x="20" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" fill="#fef3c7">10 Lessons · 6.5 hrs</text>
   </g>
 
   <line x1="544" y1="95" x2="570" y2="95" stroke="#64748b" stroke-width="3" marker-end="url(#arr)"/>
@@ -52,7 +52,7 @@
     <text x="20" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="800" fill="#ede9fe" letter-spacing="1">TRACK 03 · ADVANCED</text>
     <text x="20" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="800" fill="#ffffff">Production Pro</text>
     <text x="20" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#f3e8ff">Security · BuildKit · CI/CD</text>
-    <text x="20" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" fill="#ddd6fe">8 Lessons · 6 hrs</text>
+    <text x="20" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700" fill="#ddd6fe">10 Lessons · 7 hrs</text>
   </g>
 
   <line x1="820" y1="95" x2="846" y2="95" stroke="#64748b" stroke-width="3" marker-end="url(#arr)"/>

@@ -1,5 +1,5 @@
 /**
- * Track 3: Advanced — Production Mastery (8 deeply explained, zero-confusion lessons).
+ * Track 3: Advanced — Production Mastery (10 deeply explained, zero-confusion lessons).
  * Every lesson demystifies advanced concepts in Plain English with Key Terms, Breakdowns, Pro Tip & Do's/Don'ts.
  */
 'use strict';
@@ -11,7 +11,7 @@ module.exports = {
   description: 'Demystify production engineering: hardening, rootless Docker, BuildKit, cgroups tuning, observability, CI/CD, zero-downtime deploys, and Linux container internals.',
   color: '#8b5cf6',
   badge: 'Track 03 · Advanced',
-  estimatedHours: '6 hrs',
+  estimatedHours: '7 hrs',
   commonMistakes: [
     { title: 'Baking secrets into ARG or ENV', fix: 'Anyone can read them via `docker history` — use BuildKit `--mount=type=secret`.' },
     { title: 'Running shell-form CMD node server.js', fix: 'Use exec form `CMD ["node", "server.js"]` (or `init: true`) so `SIGTERM` triggers graceful shutdown.' },
@@ -97,6 +97,10 @@ CMD ["node", "server.js"]`,
           'Do not pass private API keys via `ARG` or `ENV` during `docker build`',
         ],
       },
+      realWorldCheck: [
+        'Run `docker exec <container> id` on your app container and verify it prints a **non-zero** UID (like `1000`), not `uid=0(root)`.',
+        'Try writing a file inside a `--read-only` container (`touch /test`) and confirm Linux refuses with `Read-only file system`.',
+      ],
       miniQuiz: {
         question: 'Why are `ARG` and `ENV` unsafe for private npm or GitHub tokens during image builds?',
         options: ['They slow down container startup', 'They remain embedded in image metadata/history and can be extracted', 'BuildKit deletes them before `RUN` executes'],
@@ -243,6 +247,10 @@ target "api" {
           'Do not share writable cache mounts between untrusted pull requests',
         ],
       },
+      realWorldCheck: [
+        'Run `docker buildx ls` to inspect which architectures (`linux/amd64`, `linux/arm64`) your builder supports locally.',
+        'Inspect a public official image manifest: `docker buildx imagetools inspect nginx:1.27-alpine`.',
+      ],
       miniQuiz: {
         question: 'What is the main advantage of `--mount=type=cache` during `RUN npm ci`?',
         options: ['It embeds the npm cache into production for debugging', 'It reuses downloaded packages across builds without bloating the final image', 'It skips reading package-lock.json'],
@@ -398,6 +406,10 @@ process.on('SIGINT', () => shutdown('SIGINT'));`,
           'Do not skip `start_period` on slow-booting frameworks',
         ],
       },
+      realWorldCheck: [
+        'Run `time docker stop <your-app>` — a graceful `SIGTERM` handler stops in **< 1 second** instead of hanging for 10 seconds!',
+        'Verify your live health probe output with `docker inspect --format "{{json .State.Health}}" <your-app>`.',
+      ],
       miniQuiz: {
         question: 'A container repeatedly restarts with Exit Code `137`. What should you check first?',
         options: ['Whether `.dockerignore` is missing', 'Whether it was OOMKilled for exceeding its memory limit', 'Whether `EXPOSE` matches the host port'],
@@ -630,6 +642,185 @@ docker inspect web --format '{{.GraphDriver.Data.MergedDir}}'`,
         options: ['docker CLI', 'runc', 'Docker Hub'],
         answer: 1,
         explanation: '`runc` is the low-level OCI container runtime responsible for spawning isolated Linux processes using namespaces and cgroups.',
+      },
+    },
+    {
+      slug: 'ai-llm-gpu-containers',
+      title: 'AI / LLM & GPU Containers (Ollama & PyTorch)',
+      summary: 'Run local LLMs and ML models at full GPU speed with `--gpus all`, NVIDIA Container Toolkit, and persistent model weight volumes.',
+      duration: '12 min',
+      difficulty: 'Advanced',
+      xp: 240,
+      tags: ['ai', 'llm', 'gpu', 'ollama', 'pytorch', 'nvidia'],
+      plainEnglish: 'Out of the box, a Docker container only sees your **CPU** — it cannot see your expensive NVIDIA graphics card (**GPU**). Installing the **NVIDIA Container Toolkit** and adding **`--gpus all`** hands the GPU straight to the container so AI models like Llama/Qwen/Mistral or PyTorch run **20–50× faster**! And mounting a **named volume** keeps 5–20 GB model weights safe so you never re-download them.',
+      keyTerms: ['gpu-passthrough', 'volume', 'cgroups'],
+      objectives: [
+        'Pass NVIDIA GPUs into containers safely with `--gpus all` or Compose `reservations.devices`',
+        'Persist multi-gigabyte LLM/HuggingFace model caches in named volumes',
+        'Expose local Ollama behind an internal Compose network safely',
+      ],
+      sections: [
+        {
+          heading: 'Verify GPU Access & Run Local Ollama',
+          codeTitle: 'terminal',
+          codeLang: 'bash',
+          code: `# 1. Sanity-check GPU visibility inside Docker
+docker run --rm --gpus all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi
+
+# 2. Run Ollama with GPU + persistent model volume
+docker run -d --name ollama --gpus all \\
+  -v ollama_models:/root/.ollama \\
+  -p 127.0.0.1:11434:11434 \\
+  ollama/ollama:latest`,
+          breakdown: [
+            { token: '--gpus all', meaning: 'Exposes host NVIDIA GPUs (CUDA drivers & device files) into the container via NVIDIA Container Toolkit.' },
+            { token: 'nvidia-smi', meaning: 'Prints GPU model, VRAM usage, and CUDA version — instant proof GPU passthrough works!' },
+            { token: '-v ollama_models:/root/.ollama', meaning: 'Saves downloaded LLM weights (often 4–20 GB!) outside the container so upgrading Ollama never wipes your models.' },
+            { token: '127.0.0.1:11434:11434', meaning: 'Keeps your local AI API strictly private on your own computer instead of open to the whole network.' },
+          ],
+        },
+        {
+          heading: 'GPU Reservation in Docker Compose',
+          codeTitle: 'compose.yaml (AI Stack)',
+          codeLang: 'yaml',
+          code: `services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama_models:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  ollama_models:`,
+          breakdown: [
+            { token: 'driver: nvidia', meaning: 'Tells Compose to wire up the NVIDIA Container Toolkit device runtime.' },
+            { token: 'capabilities: [gpu]', meaning: 'Explicitly grants GPU compute access without needing unsafe `--privileged` mode!' },
+          ],
+        },
+      ],
+      proTip: 'On **PyTorch / DataLoader** containers, pass `--shm-size=2g` (`shm_size: "2gb"` in Compose) — Docker’s tiny default 64 MB `/dev/shm` crashes multi-worker training runs!',
+      dosAndDonts: {
+        dos: [
+          'Always mount `/root/.ollama` or `/root/.cache/huggingface` in a named volume',
+          'Use `--gpus all` (or Compose `devices`) instead of `--privileged`',
+          'Bump `shm_size` for multi-worker PyTorch training jobs',
+        ],
+        donts: [
+          'Do not bake 10 GB model weights directly inside a `Dockerfile` `COPY` layer',
+          'Do not expose port `11434` publicly without authentication in front',
+          'Do not assume macOS Apple Silicon (Metal) GPUs pass into Linux Docker VMs — run Ollama natively on macOS and reach it via `host.docker.internal:11434`',
+        ],
+      },
+      realWorldCheck: [
+        'On Linux/WSL2 with an NVIDIA GPU, run `nvidia-smi` inside a throwaway CUDA container to confirm drivers match.',
+        'Pull a small test model (`docker exec -it ollama ollama run llama3.2:1b`) and confirm it stays cached after `docker restart ollama`.',
+      ],
+      miniQuiz: {
+        question: 'Why should you mount `/root/.ollama` as a named volume when running Ollama in Docker?',
+        options: ['It doubles GPU VRAM', 'It preserves multi-GB downloaded model weights across container upgrades and restarts', 'NVIDIA requires it to start'],
+        answer: 1,
+        explanation: 'Without a named volume, deleting the container to upgrade Ollama wipes every downloaded model weight.',
+      },
+    },
+    {
+      slug: 'compose-to-kubernetes-bridge',
+      title: 'From Docker Compose to Kubernetes: Practical Bridge',
+      summary: 'Stop being intimidated by Kubernetes — translate every single `compose.yaml` concept straight into its K8s equivalent side by side.',
+      duration: '13 min',
+      difficulty: 'Advanced',
+      xp: 250,
+      tags: ['kubernetes', 'k8s', 'compose', 'deployment', 'ingress', 'pvc'],
+      plainEnglish: 'Everything you learned in **Docker Compose** transfers almost **1-to-1** to **Kubernetes (K8s)** — Kubernetes just splits that single `compose.yaml` file into separate building blocks so multiple servers can scale and heal each app independently. Once you see the side-by-side translation table, Kubernetes stops feeling alien immediately!',
+      keyTerms: ['kubernetes', 'oci-internals', 'volume', 'env-var', 'healthcheck'],
+      objectives: [
+        'Translate every major `compose.yaml` block directly into its Kubernetes object',
+        'Read a simple Kubernetes `Deployment` + `Service` YAML without confusion',
+        'Know when staying on Compose is smarter than migrating to K8s',
+      ],
+      sections: [
+        {
+          heading: 'Compose → Kubernetes Cheat Map',
+          table: {
+            headers: ['Docker Compose Concept', 'Kubernetes Equivalent', 'Plain-English Job'],
+            rows: [
+              ['`services.api`', '`Deployment` + `Pod`', 'Keeps `N` healthy copies of your container running across servers'],
+              ['Compose DNS (`http://api:3000`)', '`Service` (`ClusterIP`)', 'Stable internal name & load-balancer pointing at healthy Pods'],
+              ['Caddy / Nginx front door', '`Ingress` (or Gateway API)', 'Public HTTPS routing from domain names to internal Services'],
+              ['`environment:` (non-secret)', '`ConfigMap`', 'Shareable plain-text runtime settings'],
+              ['`.env` passwords / tokens', '`Secret`', 'Sensitive runtime credentials injected separately from images'],
+              ['`volumes: pgdata:`', '`PersistentVolumeClaim` (`PVC`)', 'Persistent storage surviving Pod restarts/reschedules'],
+              ['`healthcheck:`', '`livenessProbe` + `readinessProbe`', 'Decides when to restart stuck Pods vs pause traffic'],
+            ],
+          },
+        },
+        {
+          heading: 'Minimal Side-by-Side Example (`Deployment` + `Service`)',
+          codeTitle: 'api.k8s.yaml',
+          codeLang: 'yaml',
+          code: `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: api }
+  template:
+    metadata:
+      labels: { app: api }
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/org/api:sha-9f4c2ab
+          ports: [{ containerPort: 3000 }]
+          resources:
+            limits: { memory: "512Mi", cpu: "1000m" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector: { app: api }
+  ports: [{ port: 3000, targetPort: 3000 }]`,
+          breakdown: [
+            { token: 'replicas: 3', meaning: 'Runs **3 identical copies** of your container simultaneously — if one crashes or a server dies, K8s immediately starts a replacement!' },
+            { token: 'image: ghcr.io/org/api:sha-...', meaning: 'The **exact same OCI image** you built with Docker — zero Dockerfile changes needed!' },
+            { token: 'cpu: "1000m"', meaning: '1000 millicores = 1 full CPU core (identical to `cpus: "1.0"` in Compose).' },
+            { token: 'kind: Service', meaning: 'Gives all 3 `api` Pods one stable DNS name (`http://api:3000`) and balances traffic across them.' },
+          ],
+        },
+      ],
+      proTip: 'You can inspect a rough starter conversion of any Compose file using **`kompose convert`**, and practice K8s locally right inside **Docker Desktop → Settings → Kubernetes** (or `kind` / `k3d`) with zero cloud cost!',
+      dosAndDonts: {
+        dos: [
+          'Reuse the **exact same hardened OCI images** built in Docker — K8s runs them directly',
+          'Always separate `readinessProbe` (can handle traffic?) from `livenessProbe` (needs restart?)',
+          'Test locally with `kind`, `k3d`, or Docker Desktop Kubernetes before paying for managed clusters',
+        ],
+        donts: [
+          'Do not migrate off Compose unless you genuinely need multi-server failover or high replica autoscaling',
+          'Do not deploy `:latest` tags in Kubernetes `Deployment` manifests — always pin immutable SHA tags',
+          'Do not treat `kompose convert` output as production-ready without reviewing security & probes',
+        ],
+      },
+      realWorldCheck: [
+        'Enable Kubernetes in Docker Desktop (or install `kind`), run `kubectl apply -f api.k8s.yaml`, and watch 3 Pods come online with `kubectl get pods`.',
+        'Delete one Pod manually (`kubectl delete pod <name>`) and watch K8s instantly replace it to keep `replicas: 3`!',
+      ],
+      miniQuiz: {
+        question: 'Which Kubernetes object provides a stable internal DNS name and load-balances traffic across multiple replicas of a `Deployment`?',
+        options: ['ConfigMap', 'Service', 'PersistentVolumeClaim'],
+        answer: 1,
+        explanation: 'A Kubernetes `Service` creates a stable DNS name and virtual IP forwarding traffic to all healthy matching Pods.',
       },
     },
   ],

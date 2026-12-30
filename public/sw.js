@@ -4,23 +4,23 @@
  */
 'use strict';
 
-const STATIC_CACHE = 'dfa-static-v11';
-const API_CACHE = 'dfa-api-v4';
+const STATIC_CACHE = 'dfa-static-v17';
+const API_CACHE = 'dfa-api-v5';
 
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/offline.html',
   '/manifest.json',
-  '/css/styles.css?v=2.2.4',
-  '/js/diagrams.js?v=2.2.4',
-  '/js/terminal.js?v=2.2.4',
-  '/js/builder.js?v=2.2.4',
-  '/js/linter.js?v=2.2.4',
-  '/js/cacheviz.js?v=2.2.4',
-  '/js/runcomposer.js?v=2.2.4',
-  '/js/certificate.js?v=2.2.4',
-  '/js/app.js?v=2.2.4',
+  '/css/styles.css?v=2.2.10',
+  '/js/diagrams.js?v=2.2.10',
+  '/js/terminal.js?v=2.2.10',
+  '/js/builder.js?v=2.2.10',
+  '/js/linter.js?v=2.2.10',
+  '/js/cacheviz.js?v=2.2.10',
+  '/js/runcomposer.js?v=2.2.10',
+  '/js/certificate.js?v=2.2.10',
+  '/js/app.js?v=2.2.10',
   '/icons/icon.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',

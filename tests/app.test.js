@@ -60,7 +60,7 @@ test('Server APIs, Brotli/gzip compression, PWA assets & security', async (t) =>
     const data = JSON.parse(r.body.toString());
     assert.equal(data.version, '2.0.0');
     assert.equal(data.tracks, 3);
-    assert.equal(data.lessons, 24);
+    assert.equal(data.lessons, 28);
     assert.equal(data.projects, 3);
   });
 
@@ -68,7 +68,8 @@ test('Server APIs, Brotli/gzip compression, PWA assets & security', async (t) =>
     const r = await get('/api/lessons');
     assert.equal(r.status, 200);
     const data = JSON.parse(r.body.toString());
-    assert.equal(data.lessons.length, 24);
+    assert.equal(data.lessons.length, 28);
+    let rwcCount = 0;
     for (const l of data.lessons) {
       assert.ok(l.proTip && l.proTip.length > 10, `Missing proTip in ${l.slug}`);
       assert.ok(l.plainEnglish && l.plainEnglish.length > 40, `Missing plainEnglish in ${l.slug}`);
@@ -76,14 +77,16 @@ test('Server APIs, Brotli/gzip compression, PWA assets & security', async (t) =>
       assert.ok(l.sections.some((s) => Array.isArray(s.breakdown) && s.breakdown.length >= 1), `Missing code breakdown in ${l.slug}`);
       assert.ok(l.dosAndDonts && l.dosAndDonts.dos.length >= 3 && l.dosAndDonts.donts.length >= 3, `Missing dosAndDonts in ${l.slug}`);
       assert.ok(l.miniQuiz && l.miniQuiz.options.length >= 3, `Missing miniQuiz in ${l.slug}`);
+      if (Array.isArray(l.realWorldCheck) && l.realWorldCheck.length >= 2) rwcCount++;
     }
+    assert.ok(rwcCount >= 15, `Expected >=15 lessons with realWorldCheck, got ${rwcCount}`);
   });
 
-  await t.test('GET /api/glossary returns 40 plain-English definitions linked to lessons', async () => {
+  await t.test('GET /api/glossary returns 44 plain-English definitions linked to lessons', async () => {
     const r = await get('/api/glossary');
     assert.equal(r.status, 200);
     const g = JSON.parse(r.body.toString());
-    assert.ok(g.terms.length >= 35);
+    assert.equal(g.terms.length, 44);
     const ids = new Set(g.terms.map((tm) => tm.id));
     const lr = await get('/api/lessons');
     const lessons = JSON.parse(lr.body.toString()).lessons;

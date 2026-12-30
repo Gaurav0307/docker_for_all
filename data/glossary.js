@@ -288,5 +288,33 @@ module.exports = {
       simple: 'Open industry standards and tools underneath Docker: `containerd` manages images/lifecycle, and `runc` actually creates the isolated Linux container process.',
       analogy: 'Like standard USB plugs — because containers follow OCI rules, the same image runs on Docker, Podman, AWS ECS, and Kubernetes.',
     },
+    {
+      id: 'build-arg',
+      term: 'Build Arg (ARG)',
+      category: 'Config',
+      simple: 'A variable passed *only while building* an image (`docker build --build-arg KEY=VAL`). Unlike runtime `ENV`, it is not meant for live secrets.',
+      analogy: 'Like choosing the frosting color *while baking a cake* — once baked, changing it requires baking a fresh cake.',
+    },
+    {
+      id: 'db-migration',
+      term: 'Database Migration',
+      category: 'Storage',
+      simple: 'A versioned script (SQL, Prisma, Alembic, etc.) that safely updates your database tables and columns as your app evolves.',
+      analogy: 'Like Git commits, except they track changes to your database structure instead of your source code.',
+    },
+    {
+      id: 'gpu-passthrough',
+      term: 'GPU Passthrough (--gpus all)',
+      category: 'Operations',
+      simple: 'Gives a container direct access to your computer’s NVIDIA graphics card (via NVIDIA Container Toolkit) to run AI/ML models at full speed.',
+      analogy: 'Like handing a video editor the keys to a dedicated racing track instead of making them drive in city traffic.',
+    },
+    {
+      id: 'kubernetes',
+      term: 'Kubernetes (K8s)',
+      category: 'Internals',
+      simple: 'An industry-standard orchestrator that runs, scales, heals, and routes containers across many servers automatically.',
+      analogy: 'Like an entire automated shipping port coordinating thousands of container cranes 24/7.',
+    },
   ],
 };

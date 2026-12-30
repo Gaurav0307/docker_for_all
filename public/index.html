@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="/css/styles.css?v=2.2.4" />
+  <link rel="stylesheet" href="/css/styles.css?v=2.2.10" />
   <script>
     (function () {
       try {
@@ -71,7 +71,7 @@
           <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
-        <button type="button" class="install-btn" id="install-pwa-btn" hidden>
+        <button type="button" class="install-btn" id="install-pwa-btn" aria-label="Install Docker For All app" title="Install app for offline use">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span>Install</span>
         </button>
@@ -91,27 +91,14 @@
     </div>
   </main>
 
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <img src="/icons/icon.svg" alt="" width="28" height="28" />
-        <div>
-          <strong>Docker for All v2.2</strong>
-          <p>Free, offline-capable PWA powered by a zero-dependency Node.js server.</p>
-        </div>
-      </div>
-      <div class="footer-links">
-        <a href="/learn" data-link>Tracks</a>
-        <a href="/projects" data-link>Projects</a>
-        <a href="/sandbox" data-link>Playground</a>
-        <a href="/builder" data-link>Studio</a>
-        <a href="/cheatsheet" data-link>Cheat Sheet</a>
-        <a href="/glossary" data-link>Glossary</a>
-        <a href="/quiz" data-link>Quizzes</a>
-        <a href="/profile" data-link>Progress</a>
-      </div>
-    </div>
+  <!-- Compact Footer (shown only when mobile bottom navigation is active) -->
+  <footer class="site-footer" aria-label="Additional navigation">
+    <nav class="container footer-links" aria-label="More pages">
+      <a href="/projects" data-link data-nav="projects">Projects</a>
+      <a href="/cheatsheet" data-link data-nav="cheatsheet">Cheat Sheet</a>
+      <a href="/glossary" data-link data-nav="glossary">Glossary</a>
+      <a href="/profile" data-link data-nav="profile">Progress</a>
+    </nav>
   </footer>
 
   <!-- Mobile Bottom Navigation Bar -->
@@ -147,7 +134,7 @@
         <button type="button" class="close-btn" id="close-search" aria-label="Close search">ESC</button>
       </div>
       <div class="search-results" id="search-results">
-        <p class="search-empty" id="search-modal-title">Full-text search across 24 lessons, code blocks, 3 projects & 52 commands.</p>
+        <p class="search-empty" id="search-modal-title">Full-text search across 28 lessons, 44 glossary terms, 3 projects & 52 commands.</p>
       </div>
     </div>
   </div>
@@ -156,14 +143,14 @@
   <div class="modal-backdrop" id="ios-install-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ios-install-title">
     <div class="modal-panel info-modal">
       <div class="info-modal-header">
-        <h2 id="ios-install-title">Install Docker for All</h2>
+        <h2 id="ios-install-title">Install Docker For All</h2>
         <button type="button" class="close-btn" id="close-ios-modal" aria-label="Close">✕</button>
       </div>
       <p>Install this app on your device for instant launch and full offline access to all Docker lessons, sandbox labs, and cheat sheets:</p>
       <ol class="install-steps">
-        <li>Tap the <strong>Share</strong> button in Safari (or browser menu ⋮).</li>
-        <li>Choose <strong>“Add to Home Screen”</strong> or <strong>“Install App”</strong>.</li>
-        <li>Open <strong>Docker For All</strong> right from your home screen or dock!</li>
+        <li><strong>Desktop (Chrome / Edge):</strong> Click the <strong>Install icon</strong> in the right side of the address bar (or open menu <strong>⋮ → Cast, save, and share → Install Docker For All</strong>).</li>
+        <li><strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> button, then choose <strong>“Add to Home Screen”</strong>.</li>
+        <li><strong>Android (Chrome):</strong> Open browser menu <strong>⋮</strong> and tap <strong>“Install app”</strong> or <strong>“Add to Home screen”</strong>.</li>
       </ol>
       <button type="button" class="btn btn-primary btn-block" id="ios-modal-done">Got it</button>
     </div>
@@ -173,13 +160,13 @@
   <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Scripts (versioned for clean PWA updates) -->
-  <script src="/js/diagrams.js?v=2.2.4"></script>
-  <script src="/js/terminal.js?v=2.2.4"></script>
-  <script src="/js/builder.js?v=2.2.4"></script>
-  <script src="/js/linter.js?v=2.2.4"></script>
-  <script src="/js/cacheviz.js?v=2.2.4"></script>
-  <script src="/js/runcomposer.js?v=2.2.4"></script>
-  <script src="/js/certificate.js?v=2.2.4"></script>
-  <script src="/js/app.js?v=2.2.4"></script>
+  <script src="/js/diagrams.js?v=2.2.10"></script>
+  <script src="/js/terminal.js?v=2.2.10"></script>
+  <script src="/js/builder.js?v=2.2.10"></script>
+  <script src="/js/linter.js?v=2.2.10"></script>
+  <script src="/js/cacheviz.js?v=2.2.10"></script>
+  <script src="/js/runcomposer.js?v=2.2.10"></script>
+  <script src="/js/certificate.js?v=2.2.10"></script>
+  <script src="/js/app.js?v=2.2.10"></script>
 </body>
 </html>

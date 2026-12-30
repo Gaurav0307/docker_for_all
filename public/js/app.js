@@ -88,6 +88,7 @@
       completedDebug: [],
       completedProjects: [],
       bookmarks: [],
+      realWorldChecks: {},
       missedQuestions: [],
       streakDays: [],
       learnerName: '',
@@ -326,7 +327,14 @@
         strip.classList.toggle('fade-left', canLeft);
       };
       strip.addEventListener('scroll', update, { passive: true });
-      requestAnimationFrame(update);
+      requestAnimationFrame(() => {
+        const activeTab = strip.querySelector('.pill-tab.active');
+        if (activeTab && strip.scrollWidth > strip.clientWidth) {
+          const targetLeft = activeTab.offsetLeft - (strip.clientWidth - activeTab.offsetWidth) / 2;
+          strip.scrollLeft = Math.max(0, targetLeft);
+        }
+        update();
+      });
     });
   }
 
@@ -362,7 +370,7 @@
         appState.glossaryFilterText = qParam;
         appState.activeGlossaryCat = 'all';
       }
-      setActiveNav('');
+      setActiveNav('glossary');
       document.title = 'Plain-English Glossary — Docker for All';
       renderGlossary();
     }
@@ -512,9 +520,12 @@
 
     mainEl.innerHTML = `
       <div class="container fade-in">
-        <div class="section-head">
-          <h1>Docker Learning Tracks</h1>
-          <p>Choose your level and explore visual lessons, common mistakes, and interview Q&A.</p>
+        <div class="section-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
+          <div>
+            <h1>Docker Learning Tracks</h1>
+            <p>Choose your level and explore visual lessons, common mistakes, and interview Q&A.</p>
+          </div>
+          <a href="/glossary" class="btn btn-secondary btn-sm nowrap" style="flex-shrink:0" data-link>📖 Glossary (${appState.glossary ? appState.glossary.terms.length : 44})</a>
         </div>
 
         <div class="pill-tabs" role="tablist">
@@ -526,7 +537,7 @@
 
         ${tracks.map((tr) => `
           <section class="section" style="margin-top:26px">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-bottom:12px">
               <span class="track-badge" style="--track-color:${tr.color}">${escapeHTML(tr.badge)}</span>
               <span style="font-size:0.84rem;color:var(--text-muted);font-weight:600">${escapeHTML(tr.estimatedHours)} · ${escapeHTML(tr.subtitle)}</span>
             </div>
@@ -665,7 +676,7 @@
                 ${s.body ? `<p>${formatInlineMarkdown(s.body)}</p>` : ''}
                 ${s.table ? `
                   <div class="table-wrap"><table>
-                    <thead><tr>${s.table.headers.map((h) => `<th>${escapeHTML(h)}</th>`).join('')}</tr></thead>
+                    <thead><tr>${s.table.headers.map((h) => `<th>${formatInlineMarkdown(h)}</th>`).join('')}</tr></thead>
                     <tbody>${s.table.rows.map((row) => `<tr>${row.map((cell) => `<td>${formatInlineMarkdown(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
                   </table></div>
                 ` : ''}
@@ -721,6 +732,21 @@
                   <ul>${(lesson.dosAndDonts.donts || []).map((item) => `<li>${formatInlineMarkdown(item)}</li>`).join('')}</ul>
                 </section>
               </div>
+            ` : ''}
+
+            ${(lesson.realWorldCheck && lesson.realWorldCheck.length) ? `
+              <section class="real-world-card" aria-label="Now try this on your real laptop">
+                <div class="rwc-head">
+                  <span class="rwc-badge">💻 Now Try This on Your Real Laptop</span>
+                  <span class="rwc-count" id="rwc-count"></span>
+                </div>
+                <ul class="rwc-list">
+                  ${lesson.realWorldCheck.map((item, idx) => {
+                    const checked = !!(appState.progress.realWorldChecks && appState.progress.realWorldChecks[`${slug}:${idx}`]);
+                    return `<li class="${checked ? 'checked' : ''}"><label><input type="checkbox" data-rwc-idx="${idx}" ${checked ? 'checked' : ''} /><span>${formatInlineMarkdown(item)}</span></label></li>`;
+                  }).join('')}
+                </ul>
+              </section>
             ` : ''}
 
             ${lesson.miniQuiz ? `
@@ -784,6 +810,30 @@
     mainEl.querySelectorAll('[data-try-cmd]').forEach((btn) => {
       btn.addEventListener('click', () => { runInTerminal(btn.getAttribute('data-try-cmd')); navigate('/sandbox'); });
     });
+
+    if (lesson.realWorldCheck && lesson.realWorldCheck.length) {
+      const countEl = document.getElementById('rwc-count');
+      const updateRwcCount = () => {
+        if (!countEl) return;
+        const done = lesson.realWorldCheck.filter((_, i) => appState.progress.realWorldChecks && appState.progress.realWorldChecks[`${slug}:${i}`]).length;
+        countEl.textContent = `${done}/${lesson.realWorldCheck.length} tried`;
+      };
+      updateRwcCount();
+      mainEl.querySelectorAll('[data-rwc-idx]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const idx = Number(cb.getAttribute('data-rwc-idx'));
+          if (!appState.progress.realWorldChecks || typeof appState.progress.realWorldChecks !== 'object') {
+            appState.progress.realWorldChecks = {};
+          }
+          const key = `${slug}:${idx}`;
+          if (cb.checked) appState.progress.realWorldChecks[key] = true;
+          else delete appState.progress.realWorldChecks[key];
+          cb.closest('li').classList.toggle('checked', cb.checked);
+          saveProgress();
+          updateRwcCount();
+        });
+      });
+    }
 
     if (lesson.miniQuiz) {
       const fb = document.getElementById('mq-feedback');
@@ -1237,7 +1287,7 @@
               ${report.findings.length ? report.findings.map((f) => `
                 <div class="finding-item ${f.severity}">
                   <div class="finding-head">
-                    <strong>${escapeHTML(f.title)}</strong>
+                    <strong>${formatInlineMarkdown(f.title)}</strong>
                     <span class="sev-badge ${f.severity}">${f.severity}${f.line ? ` · L${f.line}` : ''}</span>
                   </div>
                   <div style="color:var(--text-secondary)">${formatInlineMarkdown(f.fix)}</div>
@@ -1826,7 +1876,23 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          appState.progress = { ...defaultProgress(), ...JSON.parse(reader.result) };
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            throw new Error('Backup must be a JSON object');
+          }
+          appState.progress = {
+            ...defaultProgress(),
+            ...parsed,
+            completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
+            completedChallenges: Array.isArray(parsed.completedChallenges) ? parsed.completedChallenges : [],
+            completedDebug: Array.isArray(parsed.completedDebug) ? parsed.completedDebug : [],
+            completedProjects: Array.isArray(parsed.completedProjects) ? parsed.completedProjects : [],
+            bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
+            missedQuestions: Array.isArray(parsed.missedQuestions) ? parsed.missedQuestions : [],
+            streakDays: Array.isArray(parsed.streakDays) ? parsed.streakDays : [],
+            realWorldChecks: (parsed.realWorldChecks && typeof parsed.realWorldChecks === 'object' && !Array.isArray(parsed.realWorldChecks)) ? parsed.realWorldChecks : {},
+            quizBest: (parsed.quizBest && typeof parsed.quizBest === 'object' && !Array.isArray(parsed.quizBest)) ? parsed.quizBest : {},
+          };
           saveProgress();
           showToast('Progress imported!');
           renderProfile();
@@ -1854,7 +1920,7 @@
   }
 
   function searchPlaceholderText() {
-    const gCount = appState.glossary ? appState.glossary.terms.length : 40;
+    const gCount = appState.glossary ? appState.glossary.terms.length : 44;
     return `Search ${appState.lessonsBySlug.size} lessons, ${gCount} glossary terms, 3 projects & 52 commands.`;
   }
 
@@ -1878,7 +1944,8 @@
     }
     const lessons = Array.from(appState.lessonsBySlug.values()).filter((l) => {
       const hay = [
-        l.title, l.summary, l.trackTitle, ...(l.tags || []),
+        l.title, l.summary, l.plainEnglish || '', l.proTip || '', l.trackTitle, ...(l.tags || []),
+        ...(l.realWorldCheck || []),
         ...(l.sections || []).map((s) => `${s.heading} ${s.body || ''} ${s.code || ''}`),
       ].join(' ').toLowerCase();
       return hay.includes(query);
@@ -1957,8 +2024,7 @@
     const installBtn = document.getElementById('install-pwa-btn');
     const iosModal = document.getElementById('ios-install-modal');
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-    if (isIOS && !isStandalone) installBtn.hidden = false;
+    installBtn.hidden = isStandalone;
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -1971,7 +2037,7 @@
       if (appState.deferredInstallPrompt) {
         appState.deferredInstallPrompt.prompt();
         const choice = await appState.deferredInstallPrompt.userChoice;
-        if (choice.outcome === 'accepted') { showToast('Docker for All installed!'); installBtn.hidden = true; }
+        if (choice.outcome === 'accepted') { showToast('Docker For All installed!'); installBtn.hidden = true; }
         appState.deferredInstallPrompt = null;
       } else { openIosModal(); }
     });

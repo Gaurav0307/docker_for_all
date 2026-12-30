@@ -1,5 +1,5 @@
 /**
- * Track 2: Intermediate — Real-World Workflows (8 deeply explained, zero-confusion lessons).
+ * Track 2: Intermediate — Real-World Workflows (10 deeply explained, zero-confusion lessons).
  * Every lesson includes Plain English analogy, Key Terms, line-by-line Breakdowns, Pro Tip & Do's/Don'ts.
  */
 'use strict';
@@ -11,7 +11,7 @@ module.exports = {
   description: 'Go beyond single containers. Persist databases safely, design private networks, run full stacks with Compose, serve HTTPS with reverse proxies, and shrink images dramatically.',
   color: '#f59e0b',
   badge: 'Track 02 · Intermediate',
-  estimatedHours: '5.5 hrs',
+  estimatedHours: '6.5 hrs',
   commonMistakes: [
     { title: 'Using COPY . . before RUN npm ci', fix: 'Copy `package*.json` first and install deps so normal source edits stay cached.' },
     { title: 'Assuming depends_on waits for database readiness', fix: 'Pair `depends_on` with a `healthcheck` and `condition: service_healthy`.' },
@@ -98,6 +98,10 @@ docker run --rm -v pgdata:/data:ro -v "$(pwd)":/backup alpine \\
           'Do not run `docker volume prune` casually if you have stopped databases you still need',
         ],
       },
+      realWorldCheck: [
+        'Write a file into a named volume: `docker run --rm -v testvol:/data alpine sh -c "echo saved > /data/note.txt"`.',
+        'Start a **brand-new** container reading `-v testvol:/data` (`cat /data/note.txt`), confirm it survived, then run `docker volume rm testvol`.',
+      ],
       miniQuiz: {
         question: 'Which mount type is ideal for sensitive short-lived files that must NEVER touch disk?',
         options: ['Named volume', 'Bind mount', 'tmpfs mount'],
@@ -165,6 +169,10 @@ docker network inspect app-net`,
           'Do not turn on `network_mode: host` just to avoid writing `-p` port mappings',
         ],
       },
+      realWorldCheck: [
+        'Create `app-net`, run `nginx:alpine` named `hello-web` on it, then test DNS from Alpine: `docker run --rm --network app-net alpine wget -qO- http://hello-web`.',
+        'Inspect `docker network inspect app-net` to see the private IP Docker assigned, then clean up container + network.',
+      ],
       miniQuiz: {
         question: 'How does container `api` reach container `db` on a user-defined bridge network named `app-net`?',
         options: ['Using the hardcoded host public IP', 'Using the hostname `db` via Docker embedded DNS', 'Through manually edited `/etc/hosts`'],
@@ -281,6 +289,10 @@ docker compose down`,
           'Do not hardcode real passwords inside committed `compose.yaml` files',
         ],
       },
+      realWorldCheck: [
+        'Save a `compose.yaml` locally and run `docker compose config --quiet` to catch indentation or missing env-var errors instantly.',
+        'Run `docker compose up -d && docker compose ps` and confirm `db` transitions from `starting` to **`healthy`**.',
+      ],
       miniQuiz: {
         question: 'Does `docker compose down` (without `-v`) delete named volumes like `pgdata`?',
         options: ['Yes, always', 'No — named volumes are preserved unless you pass `-v`', 'Only if the database is empty'],
@@ -440,6 +452,10 @@ app.example.com {
           'Do not forget `Upgrade` / `Connection` headers in Nginx if your app uses WebSockets',
         ],
       },
+      realWorldCheck: [
+        'Test any Nginx config syntax before restarting with `docker exec <nginx> nginx -t`.',
+        'Verify forwarding headers reach your app by checking `curl -I http://localhost` or logging `req.headers` on a test route.',
+      ],
       miniQuiz: {
         question: 'Why must you mount a persistent named volume at `/data` for Caddy inside Docker?',
         options: ['To store Node.js dependencies', 'To persist issued TLS certificates and avoid Let’s Encrypt rate limits', 'To cache DNS queries forever'],
@@ -604,6 +620,10 @@ ENTRYPOINT ["/app"]`,
           'Do not expect `docker exec -it app sh` to work on `scratch` (there is no shell by design)',
         ],
       },
+      realWorldCheck: [
+        'Build a multi-stage Dockerfile and compare `docker images` against a single-stage build — aim for **60–95% smaller**.',
+        'Run `docker history <your-image>` and confirm zero compiler/dev tool layers remain in the final stage.',
+      ],
       miniQuiz: {
         question: 'How do you copy compiled files from a previous build stage named `builder`?',
         options: ['COPY --from=builder /app/dist ./dist', 'IMPORT builder:/app/dist ./dist', 'RUN mv builder/dist ./dist'],
@@ -675,6 +695,188 @@ docker scout recommendations ghcr.io/org/my-api:1.4.2`,
         options: ['It compresses the password', 'It prevents leaking the token into shell history and process listings', 'Docker Hub rejects `-p` outright'],
         answer: 1,
         explanation: 'Arguments passed via `-p` can be saved in shell history and viewed by other processes on the same machine.',
+      },
+    },
+    {
+      slug: 'frontend-buildtime-env',
+      title: 'Frontend Apps (React/Vite/Next.js) & Build-Time Env Vars',
+      summary: 'Solve the #1 frontend Docker surprise: why `VITE_*` and `NEXT_PUBLIC_*` variables freeze during `docker build`, plus smooth hot-reload dev setup.',
+      duration: '12 min',
+      difficulty: 'Intermediate',
+      xp: 190,
+      tags: ['react', 'vite', 'nextjs', 'frontend', 'env', 'build-arg'],
+      plainEnglish: 'When you build a Node API, it reads `process.env.API_URL` **every time it starts**. A React or Vite app works totally differently: once `npm run build` finishes, there is **no Node server anymore** — only plain static HTML and JavaScript files served by Nginx! So any variable like `VITE_API_URL` gets **physically pasted into the JavaScript file during `docker build`**. Changing `-e VITE_API_URL=...` on `docker run` does nothing!',
+      keyTerms: ['build-arg', 'env-var', 'multistage', 'bind-mount'],
+      objectives: [
+        'Explain why `VITE_*` / `NEXT_PUBLIC_*` env vars must be passed at **build time** (or injected at startup)',
+        'Run a Vite/React dev server cleanly in Docker with `--host 0.0.0.0` hot reload',
+        'Serve a static SPA safely behind Nginx with `try_files` client-side routing',
+      ],
+      sections: [
+        {
+          heading: 'Passing Build-Time Variables with `ARG`',
+          body: 'Because the browser never runs Docker or reads server env vars, declare public frontend URLs with `ARG` right before `npm run build`:',
+          codeTitle: 'Dockerfile (Vite + Nginx SPA)',
+          codeLang: 'dockerfile',
+          code: `FROM node:22-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+ARG VITE_API_URL
+ENV VITE_API_URL=$VITE_API_URL
+RUN npm run build
+
+FROM nginxinc/nginx-unprivileged:1.27-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/dist /usr/share/nginx/html
+EXPOSE 8080
+CMD ["nginx", "-g", "daemon off;"]`,
+          breakdown: [
+            { token: 'ARG VITE_API_URL', meaning: 'Declares an input passed only during `docker build --build-arg VITE_API_URL=https://api.example.com .`.' },
+            { token: 'ENV VITE_API_URL=$VITE_API_URL', meaning: 'Makes that value visible to `vite build` so Vite bakes it into the compiled JS bundle.' },
+            { token: 'nginx-unprivileged:1.27-alpine', meaning: 'Tiny non-root Nginx image listening on port `8080` — zero root permissions needed!' },
+          ],
+        },
+        {
+          heading: 'Why SPA Routes Return 404 Without `try_files`',
+          body: 'Refreshing `/dashboard/settings` asks Nginx for a real file named `settings`. Adding `try_files $uri $uri/ /index.html;` hands unknown paths back to React Router:',
+          codeTitle: 'nginx.conf',
+          codeLang: 'text',
+          code: `server {
+  listen 8080;
+  root /usr/share/nginx/html;
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+}`,
+          breakdown: [
+            { token: 'try_files $uri $uri/ /index.html;', meaning: 'Serves real JS/CSS/images directly, and falls back to `index.html` for client-side SPA routes.' },
+          ],
+        },
+        {
+          heading: 'Live Dev Hot Reload (Vite)',
+          codeTitle: 'terminal',
+          codeLang: 'bash',
+          code: `docker run -it --rm -p 5173:5173 -v "$(pwd)":/app -w /app \\
+  node:22-alpine npm run dev -- --host 0.0.0.0`,
+          breakdown: [
+            { token: '-- --host 0.0.0.0', meaning: 'Vite listens on `localhost` by default. Passing `--host 0.0.0.0` (after `--`) lets your host browser connect through `-p 5173:5173`!' },
+          ],
+        },
+      ],
+      proTip: 'Need **one single frontend image** for dev, staging, and prod? Have an entrypoint script write a tiny `/config.js` (`window.__ENV__ = { API_URL: "..." }`) when the container starts instead of baking values in with `ARG`!',
+      dosAndDonts: {
+        dos: [
+          'Remember **anything** in `VITE_*` or `NEXT_PUBLIC_*` is visible to every visitor — keep it public only',
+          'Pass `--host 0.0.0.0` when running Vite/Webpack dev servers inside containers',
+          'Always configure `try_files $uri $uri/ /index.html;` for client-side routed SPAs',
+        ],
+        donts: [
+          'Do not put private API keys or database passwords in `ARG VITE_*` or `NEXT_PUBLIC_*`',
+          'Do not expect `-e VITE_API_URL=...` on `docker run` to change an already-built static bundle',
+          'Do not run `npm run dev` in production — always build static assets and serve with Nginx/Caddy',
+        ],
+      },
+      realWorldCheck: [
+        'Run a Vite/React build locally with `--build-arg VITE_API_URL=https://test.local` and verify the URL appears inside `dist/assets/*.js`.',
+        'Open `/dashboard` directly after a hard browser refresh (`Ctrl+Shift+R`) to confirm Nginx `try_files` returns `index.html` instead of 404.',
+        'Confirm zero secrets exist in your built bundle by running `grep -r "SECRET" dist/`.',
+      ],
+      miniQuiz: {
+        question: 'Why does changing `-e VITE_API_URL=https://new.api` during `docker run` fail to update a built React/Vite container?',
+        options: ['Nginx blocks environment variables', 'Vite bakes `VITE_*` values directly into static JS files during `docker build`, not at runtime', 'You must use `--network host`'],
+        answer: 1,
+        explanation: 'Static frontend bundles contain no live Node runtime reading `process.env` — values must be supplied at build time (`ARG`) or via a runtime `config.js` script.',
+      },
+    },
+    {
+      slug: 'databases-migrations-upgrades',
+      title: 'Databases, Init Scripts, Migrations & Major Upgrades',
+      summary: 'Automate fresh DB setup safely, run Prisma/Alembic/SQL migrations cleanly, and upgrade Postgres majors without corrupting data.',
+      duration: '13 min',
+      difficulty: 'Intermediate',
+      xp: 200,
+      tags: ['postgres', 'migrations', 'initdb', 'upgrade', 'prisma', 'alembic'],
+      plainEnglish: 'Putting SQL files inside `/docker-entrypoint-initdb.d/` is like writing a **housewarming checklist**: Postgres runs those scripts **only once** when the volume is completely empty! Adding a new file tomorrow will *not* re-run it on an existing database — that’s what proper **database migrations** are for. And jumping major versions (`postgres:15` → `16`) changes the internal file layout on disk, so you export a dump first instead of swapping tags blindly.',
+      keyTerms: ['db-migration', 'volume', 'healthcheck'],
+      objectives: [
+        'Use `/docker-entrypoint-initdb.d/` cleanly for first-boot seed scripts',
+        'Run schema migrations safely as a dedicated one-off Compose service/job',
+        'Upgrade PostgreSQL major versions safely using `pg_dumpall` → restore',
+      ],
+      sections: [
+        {
+          heading: 'First-Boot Init Scripts (`docker-entrypoint-initdb.d`)',
+          codeTitle: 'compose.yaml',
+          codeLang: 'yaml',
+          code: `services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: \${POSTGRES_PASSWORD:?Set password}
+      POSTGRES_DB: appdb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d appdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pgdata:`,
+          breakdown: [
+            { token: '/docker-entrypoint-initdb.d/01-init.sql:ro', meaning: 'Postgres runs `.sql` and `.sh` files here **alphabetically** (`01-`, `02-`) **only** when `pgdata` is brand-new and empty!' },
+            { token: ':ro', meaning: 'Read-only mount so the database container can never modify your seed file.' },
+          ],
+        },
+        {
+          heading: 'Safe Major-Version Upgrade (`postgres:15` → `16`)',
+          body: 'Simply changing `image: postgres:15-alpine` to `postgres:16-alpine` on an existing volume will fail with *"data directory was initialized by PostgreSQL version 15"*. Always dump first:',
+          codeTitle: 'terminal',
+          codeLang: 'bash',
+          code: `# 1. Export full backup while Postgres 15 is still running
+docker compose exec db pg_dumpall -U app > full_backup.sql
+
+# 2. Stop old DB and create a fresh Postgres 16 volume (never delete old until verified!)
+docker compose stop db
+# Update compose.yaml to postgres:16-alpine with a NEW volume (e.g. pgdata_v16)
+docker compose up -d db
+
+# 3. Restore backup into Postgres 16
+docker compose exec -T db psql -U app -d postgres < full_backup.sql`,
+          breakdown: [
+            { token: 'pg_dumpall -U app', meaning: 'Exports every database, role, and table into a plain portable SQL file.' },
+            { token: 'exec -T', meaning: 'Disables interactive TTY so redirecting `< full_backup.sql` works cleanly without error!' },
+            { token: 'NEW volume (pgdata_v16)', meaning: 'Keeps your untouched Postgres 15 volume as an instant safety net until you verify v16.' },
+          ],
+        },
+      ],
+      proTip: 'Run schema migrations (`npx prisma migrate deploy` or `alembic upgrade head`) as a **separate one-off step** *before* booting multiple API replicas — running migrations inside app startup causes race conditions when 2+ replicas boot at the exact same second!',
+      dosAndDonts: {
+        dos: [
+          'Prefix init scripts numerically (`01-schema.sql`, `02-seed.sql`) for predictable order',
+          'Always pass `-T` when piping/redirecting SQL files into `docker compose exec -T db psql`',
+          'Keep your old DB volume intact until the upgraded major version is verified',
+        ],
+        donts: [
+          'Do not expect editing `01-init.sql` to re-run against an already initialized database volume',
+          'Do not blindly bump `postgres:15` → `postgres:16` on top of an existing data volume',
+          'Do not run destructive migrations automatically on every API container start',
+        ],
+      },
+      realWorldCheck: [
+        'Test `docker compose up -d db` with a sample `01-init.sql`, then verify the table exists with `docker compose exec db psql -U app -d appdb -c "\\dt"`.',
+        'Run `docker compose exec -T db pg_dumpall -U app > test_dump.sql` and inspect the file size to confirm it is non-empty.',
+      ],
+      miniQuiz: {
+        question: 'When does PostgreSQL execute scripts placed inside `/docker-entrypoint-initdb.d/`?',
+        options: ['Every single time the container restarts', 'Only once when the data directory/volume is completely empty', 'Whenever you edit the SQL file'],
+        answer: 1,
+        explanation: 'The official Postgres entrypoint skips init scripts if a database already exists in `/var/lib/postgresql/data`.',
       },
     },
   ],

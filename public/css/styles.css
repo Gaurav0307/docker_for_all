@@ -602,6 +602,8 @@ summary:focus-visible {
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
   background: color-mix(in srgb, var(--track-color) 14%, transparent);
   color: var(--track-color);
 }
@@ -610,15 +612,17 @@ summary:focus-visible {
 .track-card p { margin: 0; font-size: 0.92rem; color: var(--text-secondary); flex: 1; }
 .track-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 6px 10px;
   padding-top: 12px;
   border-top: 1px solid var(--border);
   font-size: 0.8rem;
   color: var(--text-muted);
   font-weight: 600;
 }
+.track-footer > span:last-child { white-space: nowrap; flex-shrink: 0; }
 
 /* Feature Bento Grid */
 .feature-grid {
@@ -1191,13 +1195,14 @@ td { color: var(--text-secondary); }
   gap: 10px;
 }
 .metric-card {
-  padding: 14px;
+  padding: 14px 10px;
   border-radius: var(--radius-md);
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   text-align: center;
+  min-width: 0;
 }
-.metric-card strong { display: block; font-size: 1.45rem; font-weight: 850; letter-spacing: -0.02em; }
+.metric-card strong { display: block; font-size: clamp(1.02rem, 4.2vw, 1.45rem); font-weight: 850; letter-spacing: -0.02em; white-space: nowrap; }
 .metric-card span { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
 
 /* Cheat Sheet */
@@ -1432,22 +1437,43 @@ td { color: var(--text-secondary); }
   font-weight: 700;
 }
 
-/* Footer */
+/* Compact Mobile Footer (only missing bottom-nav links) */
 .site-footer {
   border-top: 1px solid var(--border);
   background: var(--bg-elevated);
-  padding: 24px 0;
+  padding: 14px 0;
 }
-.footer-inner {
+.footer-links {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
 }
-.footer-brand { display: flex; gap: 12px; align-items: center; }
-.footer-brand img { border-radius: 8px; }
-.footer-brand p { margin: 2px 0 0; font-size: 0.82rem; color: var(--text-muted); }
-.footer-links { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); }
-.footer-links a:hover { color: var(--brand-600); }
+.footer-links a {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.footer-links a:hover {
+  color: var(--brand-600);
+  border-color: rgba(14, 165, 233, 0.4);
+}
+.footer-links a.active {
+  background: rgba(14, 165, 233, 0.12);
+  border-color: rgba(14, 165, 233, 0.4);
+  color: var(--brand-600);
+}
+[data-theme="dark"] .footer-links a.active {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--brand-400);
+}
 
 /* Loading Skeletons */
 .loading-shell { padding: 20px 0; }
@@ -1478,7 +1504,6 @@ td { color: var(--text-secondary); }
   .nav-pair { grid-template-columns: repeat(2, 1fr); }
   .cheat-grid { grid-template-columns: repeat(2, 1fr); }
   .skeleton-grid { grid-template-columns: repeat(3, 1fr); }
-  .footer-inner { flex-direction: row; justify-content: space-between; align-items: center; }
   .reader-article { padding: 32px; }
   .hero { padding: 38px 34px; }
   .terminal-shell { min-height: 430px; }
@@ -1493,7 +1518,10 @@ td { color: var(--text-secondary); }
 @media (min-width: 1024px) {
   body { padding-bottom: 0; }
   .mobile-bottom-nav { display: none; }
+  .site-footer { display: none; }
   .desktop-nav { display: flex; }
+  .desktop-nav a { padding: 6px 8px; font-size: 0.82rem; }
+  .status-label { display: none; }
   .sandbox-layout { grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.85fr); align-items: start; }
   .builder-layout { grid-template-columns: minmax(320px, 0.92fr) minmax(0, 1.2fr); align-items: start; }
   .toast-region { bottom: 24px; right: 24px; left: auto; transform: none; align-items: flex-end; }
@@ -1627,16 +1655,26 @@ details.extra-card[open] summary::after { content: "−"; }
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   font-size: 0.85rem;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.finding-item .inline-code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
 }
 .finding-item.error { border-left-color: var(--danger); }
 .finding-item.warn { border-left-color: var(--warning); }
-.finding-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
+.finding-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+.finding-head > strong { min-width: 0; flex: 1 1 auto; }
 .sev-badge {
   font-size: 0.68rem;
   font-weight: 800;
   text-transform: uppercase;
   padding: 2px 7px;
   border-radius: var(--radius-pill);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .sev-badge.error { background: rgba(239, 68, 68, 0.14); color: var(--danger); }
 .sev-badge.warn { background: rgba(245, 158, 11, 0.16); color: #b45309; }
@@ -1769,11 +1807,20 @@ details.extra-card[open] summary::after { content: "−"; }
 @media (min-width: 1200px) {
   .brand-tag { display: block; }
   .kbd-hint { display: inline-block; }
+  .status-label { display: inline; }
   .desktop-nav a { padding: 7px 12px; font-size: 0.88rem; }
 }
 
+.install-btn {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
 .install-btn span { display: none; }
 @media (min-width: 480px) {
+  .install-btn { width: auto; padding: 0 12px; }
   .install-btn span { display: inline; }
 }
 .install-btn[hidden] { display: none !important; }
@@ -1876,6 +1923,114 @@ details.extra-card[open] summary::after { content: "−"; }
 }
 .dd-card li { margin-bottom: 6px; }
 .dd-card li:last-child { margin-bottom: 0; }
+
+/* Now Try This on Your Real Laptop Checklist Card */
+.real-world-card {
+  margin: 24px 0;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(14, 165, 233, 0.08));
+  border: 1px solid rgba(99, 102, 241, 0.30);
+  border-left: 4px solid #6366f1;
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+[data-theme="dark"] .real-world-card {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(14, 165, 233, 0.10));
+  border-color: rgba(129, 140, 248, 0.35);
+  border-left-color: #818cf8;
+}
+.rwc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.rwc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 850;
+  letter-spacing: 0.02em;
+  background: rgba(99, 102, 241, 0.14);
+  color: #4338ca;
+}
+[data-theme="dark"] .rwc-badge {
+  background: rgba(129, 140, 248, 0.20);
+  color: #c7d2fe;
+}
+.rwc-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.rwc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.rwc-list li {
+  min-width: 0;
+}
+.rwc-list li label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  font-size: 0.89rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
+  transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+}
+.rwc-list li label > span {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: break-word;
+}
+.rwc-list .inline-code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+.rwc-list li label:hover {
+  border-color: rgba(99, 102, 241, 0.45);
+}
+.rwc-list li input[type="checkbox"] {
+  margin-top: 3px;
+  width: 17px;
+  height: 17px;
+  accent-color: #6366f1;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.rwc-list li.checked label {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+.rwc-list li.checked span {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+.rwc-list li.checked .inline-code {
+  text-decoration: none;
+  opacity: 0.82;
+}
 
 /* Start Here — In Plain English Box */
 .plain-english-card {
